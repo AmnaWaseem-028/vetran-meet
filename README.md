@@ -1,56 +1,46 @@
-# Veteran Meet
+#  Veteran Meet (Frontend)
 
-A React application for veterans to connect, share experiences, and build community.
+A modern React JS frontend application for a community platform where veterans can connect, share experiences, and participate in events.
 
-## Getting Started
+##  Features
+- Login / Signup UI
+- Veteran & Organization Roles
+- Events Listing
+- Create & Join Events
+- Interested & Attendance System
+- Follow / Unfollow Users
+- Star Points Display
+- Fully Responsive UI
+- React Router Navigation
 
-### Prerequisites
+##  Tech Stack
+- React JS
+- JavaScript (ES6+)
+- HTML5
+- CSS3
+- React Router DOM
+- Context API
 
-- Node.js (v14 or higher)
-- npm or yarn
-
-### Installation
-
-1. Install dependencies:
+##  Setup
 ```bash
 npm install
+npm run dev
 ```
 
-2. Start the development server:
-```bash
-npm start
-```
+##  Run
+http://localhost:3000
 
-The app will open at [http://localhost:3000](http://localhost:3000)
+##  Structure
+src/
+├── components/
+├── pages/
+├── context/
+├── data/
+├── App.js
 
-### Available Scripts
+##  Author
+Amna Waseem  
+GitHub: AmnaWaseem-028
 
-- `npm start` - Runs the app in development mode
-- `npm run build` - Builds the app for production
-- `npm test` - Launches the test runner
-
-## Project Structure
-
-```
-veteran-meet/
-├── public/
-│   └── index.html
-├── src/
-│   ├── pages/
-│   │   ├── Home.js
-│   │   └── Home.css
-│   ├── App.js
-│   ├── App.css
-│   ├── index.js
-│   └── index.css
-├── package.json
-└── README.md
-```
-
-## Features
-
-- Modern, responsive home page
-- Clean and intuitive UI
-- Mobile-friendly design
-- Gradient backgrounds and smooth animations
-
+##  Note
+Frontend-only internship level project.
