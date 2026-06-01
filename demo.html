@@ -1,0 +1,2671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Veteran Meet</title>
+    <!-- Firebase SDK -->
+    <script type="module">
+        // Import Firebase modules
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+        
+        // Your Firebase configuration - REPLACE WITH YOUR VALUES
+        const firebaseConfig = {
+            apiKey: "YOUR_API_KEY",
+            authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+            projectId: "YOUR_PROJECT_ID",
+            storageBucket: "YOUR_PROJECT_ID.appspot.com",
+            messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+            appId: "YOUR_APP_ID"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+
+        // Make Firebase available globally
+        window.firebaseAuth = { signInWithEmailAndPassword, createUserWithEmailAndPassword };
+        window.auth = auth;
+    </script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+                'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+                sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* Home Page Styles */
+        .home-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .home-header {
+            background: #fff;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .nav-brand h1 {
+            margin: 0;
+            font-size: 1.8rem;
+            color: #1a73e8;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+            margin: 0;
+            padding: 0;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            transition: color 0.3s ease;
+            cursor: pointer;
+        }
+
+        .nav-links a:hover {
+            color: #1a73e8;
+        }
+
+        .nav-login {
+            color: #1a73e8 !important;
+        }
+
+        .nav-signup {
+            background: #1a73e8;
+            color: white !important;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            transition: background 0.3s ease;
+        }
+
+        .nav-signup:hover {
+            background: #1557b0;
+            color: white !important;
+        }
+
+        .nav-dropdown {
+            display: flex;
+            align-items: center;
+            margin-right: 0;
+        }
+
+        .nav-select {
+            padding: 0.5rem 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #333;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .nav-select:hover {
+            border-color: #1a73e8;
+        }
+
+        .nav-select:focus {
+            outline: none;
+            border-color: #1a73e8;
+        }
+
+        .hero-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 6rem 2rem;
+            text-align: center;
+        }
+
+        .hero-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+
+        .hero-subtitle {
+            font-size: 1.5rem;
+            margin-bottom: 2.5rem;
+            opacity: 0.95;
+            line-height: 1.6;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.875rem 2rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: #fff;
+            color: #667eea;
+        }
+
+        .btn-primary:hover {
+            background: #f0f0f0;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: #fff;
+            border: 2px solid #fff;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .btn-large {
+            padding: 1rem 2.5rem;
+            font-size: 1.1rem;
+        }
+
+        .btn-full {
+            width: 100%;
+            padding: 0.875rem;
+            font-size: 1rem;
+        }
+
+        .features-section {
+            padding: 5rem 2rem;
+            background: #f8f9fa;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 3rem;
+            color: #333;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 2.5rem 2rem;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: #333;
+        }
+
+        .feature-card p {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .cta-section {
+            padding: 5rem 2rem;
+            background: linear-gradient(135deg, #1a73e8 0%, #4285f4 100%);
+            color: white;
+            text-align: center;
+        }
+
+        .cta-section h2 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .cta-section p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            opacity: 0.95;
+        }
+
+        .home-footer {
+            background: #2c3e50;
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            margin-top: auto;
+        }
+
+        /* Login/Signup Page Styles */
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 2rem;
+            position: relative;
+        }
+
+        .back-button {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .back-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: rgba(255, 255, 255, 0.5);
+            transform: translateX(-3px);
+        }
+
+        .auth-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 550px;
+            padding: 3rem;
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .auth-header h1 {
+            color: #1a73e8;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .auth-header h2 {
+            color: #333;
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .auth-header p {
+            color: #666;
+            font-size: 0.95rem;
+        }
+
+        .auth-form {
+            margin-bottom: 1.5rem;
+        }
+
+        .error-message {
+            background: #fee;
+            color: #c33;
+            padding: 0.75rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #333;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.875rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #1a73e8;
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 0.875rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            background: white;
+            cursor: pointer;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-select:focus {
+            outline: none;
+            border-color: #1a73e8;
+        }
+
+        .form-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        .remember-me {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .form-checkbox {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-checkbox label {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+            color: #666;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .auth-footer {
+            text-align: center;
+            padding-top: 1.5rem;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .auth-footer p {
+            color: #666;
+            font-size: 0.95rem;
+        }
+
+        .link-primary {
+            color: #1a73e8;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s ease;
+            cursor: pointer;
+        }
+
+        .link-primary:hover {
+            color: #1557b0;
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2.5rem;
+            }
+
+            .hero-subtitle {
+                font-size: 1.2rem;
+            }
+
+            .navbar {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .nav-links {
+                gap: 1rem;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .section-title {
+                font-size: 2rem;
+            }
+
+            .cta-section h2 {
+                font-size: 2rem;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .auth-card {
+                padding: 2rem 1.5rem;
+            }
+        }
+
+        /* Dashboard Styles */
+        .dashboard-container, .org-dashboard-container {
+            min-height: 100vh;
+            background: #f8f9fa;
+        }
+
+        .dashboard-header, .org-dashboard-header {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .dashboard-header .header-content, .org-dashboard-header .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .dashboard-header h1, .org-dashboard-header h1 {
+            color: #1a73e8;
+            margin: 0;
+        }
+
+        .dashboard-nav, .org-dashboard-nav {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .nav-btn {
+            padding: 0.5rem 1rem;
+            border: 2px solid #1a73e8;
+            background: white;
+            color: #1a73e8;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            background: #1a73e8;
+            color: white;
+        }
+
+        .dashboard-content, .org-dashboard-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 2rem;
+        }
+
+        .dashboard-sidebar, .org-dashboard-sidebar {
+            position: sticky;
+            top: 100px;
+            height: fit-content;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .user-card, .org-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .user-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 0 auto 1rem;
+        }
+
+        .user-card h3, .org-card h3 {
+            margin: 0 0 0.5rem;
+            color: #333;
+        }
+
+        .user-category, .org-type {
+            color: #1a73e8;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .user-stats, .org-stats {
+            display: flex;
+            justify-content: space-around;
+            padding-top: 1rem;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .stat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1a73e8;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .dashboard-main, .org-dashboard-main {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .create-post-section, .create-event-section {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .create-post-form, .create-event-card {
+            margin-top: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .post-textarea {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        .post-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .file-upload-btn {
+            padding: 0.5rem 1rem;
+            background: #f0f0f0;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .post-image-preview {
+            position: relative;
+            max-width: 200px;
+        }
+
+        .post-image-preview img {
+            width: 100%;
+            border-radius: 8px;
+        }
+
+        .remove-image {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #ff4444;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        .posts-feed {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .empty-feed, .no-events {
+            text-align: center;
+            padding: 3rem;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            color: #666;
+        }
+
+        .quick-actions {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .quick-actions h3 {
+            margin-top: 0;
+            margin-bottom: 1rem;
+            color: #333;
+        }
+
+        .quick-action-btn {
+            width: 100%;
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            border: 2px solid #1a73e8;
+            background: white;
+            color: #1a73e8;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            text-align: left;
+            transition: all 0.3s ease;
+        }
+
+        .quick-action-btn:hover {
+            background: #1a73e8;
+            color: white;
+        }
+
+        .event-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .my-events-section h2 {
+            color: #333;
+            margin-bottom: 1rem;
+        }
+
+        .btn-large {
+            width: 100%;
+            padding: 1rem;
+            font-size: 1.1rem;
+        }
+
+        @media (max-width: 968px) {
+            .dashboard-content, .org-dashboard-content {
+                grid-template-columns: 1fr;
+            }
+
+            .dashboard-sidebar, .org-dashboard-sidebar {
+                position: static;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Events Page Styles */
+        .events-container {
+            min-height: 100vh;
+            background: #f8f9fa;
+        }
+
+        .events-header {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .events-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 2rem;
+        }
+
+        .events-filters {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            height: fit-content;
+            position: sticky;
+            top: 100px;
+        }
+
+        .events-filters h3 {
+            margin-top: 0;
+            color: #333;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .filter-group label {
+            font-weight: 500;
+            color: #333;
+            font-size: 0.9rem;
+        }
+
+        .filter-group select,
+        .filter-group input {
+            padding: 0.75rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+        }
+
+        .events-main {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .events-list h2 {
+            color: #333;
+            margin-bottom: 1rem;
+        }
+
+        .event-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .event-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .event-header h3 {
+            margin: 0;
+            color: #333;
+        }
+
+        .event-hobby {
+            background: #1a73e8;
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+
+        .event-description {
+            color: #666;
+            margin-bottom: 1rem;
+            line-height: 1.6;
+        }
+
+        .event-details {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .event-detail {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .detail-icon {
+            font-size: 1.2rem;
+        }
+
+        .event-stats {
+            display: flex;
+            gap: 1.5rem;
+            padding: 1rem 0;
+            border-top: 1px solid #e0e0e0;
+            border-bottom: 1px solid #e0e0e0;
+            margin-bottom: 1rem;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .event-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        /* Explore Page Styles */
+        .explore-container {
+            min-height: 100vh;
+            background: #f8f9fa;
+        }
+
+        .explore-header {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .explore-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .search-section {
+            margin-bottom: 2rem;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #1a73e8;
+        }
+
+        .users-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .user-avatar-large {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 0 auto 1rem;
+        }
+
+        .user-profession {
+            color: #666;
+            margin: 0.5rem 0;
+        }
+
+        .no-users {
+            text-align: center;
+            padding: 3rem;
+            color: #666;
+        }
+
+        /* Profile Page Styles */
+        .profile-container {
+            min-height: 100vh;
+            padding: 2rem;
+            background: #f8f9fa;
+        }
+
+        .profile-card {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .profile-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .hobbies-section {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .hobbies-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            min-height: 40px;
+            padding: 0.5rem;
+            border: 2px dashed #e0e0e0;
+            border-radius: 8px;
+        }
+
+        .hobby-tag {
+            background: #1a73e8;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .hobby-remove {
+            background: rgba(255, 255, 255, 0.3);
+            border: none;
+            color: white;
+            cursor: pointer;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            padding: 0;
+        }
+
+        .hobby-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .hobby-btn {
+            padding: 0.5rem 1rem;
+            border: 2px solid #1a73e8;
+            background: white;
+            color: #1a73e8;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .hobby-btn:hover {
+            background: #1a73e8;
+            color: white;
+        }
+
+        .custom-hobby {
+            margin-top: 1rem;
+        }
+
+        .custom-hobby-input {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .custom-hobby-input input {
+            flex: 1;
+            padding: 0.75rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+        }
+
+        /* Organization Profile Styles */
+        .org-profile-container {
+            min-height: 100vh;
+            padding: 2rem;
+            background: #f8f9fa;
+        }
+
+        .org-profile-card {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .org-profile-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 968px) {
+            .events-content {
+                grid-template-columns: 1fr;
+            }
+
+            .events-filters {
+                position: static;
+            }
+
+            .users-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Home Page -->
+    <div id="home-page" class="page active">
+        <div class="home-container">
+            <header class="home-header">
+                <nav class="navbar">
+                    <div class="nav-left">
+                        <div class="nav-dropdown">
+                            <select id="home-userType" class="nav-select" onchange="updateUserType(this.value)">
+                                <option value="veteran">Veteran</option>
+                                <option value="organization">Organization</option>
+                            </select>
+                        </div>
+                        <div class="nav-brand">
+                            <h1 onclick="showPage('home')">Veteran Meet</h1>
+                        </div>
+                    </div>
+                    <ul class="nav-links">
+                        <li><a onclick="showPage('home')">Home</a></li>
+                        <li><a href="#about">About</a></li>
+                        <li><a href="#events">Events</a></li>
+                        <li><a href="#contact">Contact</a></li>
+                        <li><a onclick="showPage('login-' + selectedUserType)" class="nav-login">Login</a></li>
+                        <li><a onclick="showPage('signup-' + selectedUserType)" class="nav-signup">Sign Up</a></li>
+                    </ul>
+                </nav>
+            </header>
+
+            <main class="home-main">
+                <section class="hero-section">
+                    <div class="hero-content">
+                        <h2 class="hero-title">Welcome to Veteran Meet</h2>
+                        <p class="hero-subtitle">
+                            Connect, share, and grow with fellow veterans in your community
+                        </p>
+                        <div class="hero-buttons">
+                            <a onclick="showPage('signup-' + selectedUserType)" class="btn btn-primary">Join Now</a>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="features-section">
+                    <div class="container">
+                        <h2 class="section-title">Why Veteran Meet?</h2>
+                        <div class="features-grid">
+                            <div class="feature-card">
+                                <div class="feature-icon">🤝</div>
+                                <h3>Connect</h3>
+                                <p>Build meaningful connections with veterans who share your experiences and values.</p>
+                            </div>
+                            <div class="feature-card">
+                                <div class="feature-icon">📅</div>
+                                <h3>Events</h3>
+                                <p>Discover and attend local events, meetups, and gatherings in your area.</p>
+                            </div>
+                            <div class="feature-card">
+                                <div class="feature-icon">💬</div>
+                                <h3>Community</h3>
+                                <p>Join discussions, share stories, and support each other in a safe space.</p>
+                            </div>
+                            <div class="feature-card">
+                                <div class="feature-icon">📚</div>
+                                <h3>Resources</h3>
+                                <p>Access valuable resources, information, and support services tailored for veterans.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="cta-section">
+                    <div class="container">
+                        <h2>Ready to Get Started?</h2>
+                        <p>Join thousands of veterans who are already part of our community</p>
+                        <a onclick="showPage('signup-' + selectedUserType)" class="btn btn-primary btn-large">Sign Up Today</a>
+                    </div>
+                </section>
+            </main>
+
+            <footer class="home-footer">
+                <div class="container">
+                    <p>&copy; 2024 Veteran Meet. All rights reserved.</p>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Veteran Login Page -->
+    <div id="login-veteran-page" class="page">
+        <div class="auth-container">
+            <button onclick="showPage('home')" class="back-button">← Back to Home</button>
+            <div class="auth-card">
+                <div class="auth-header">
+                    <h1>Veteran Meet</h1>
+                    <h2>Welcome Back, Veteran</h2>
+                    <p>Sign in to your veteran account</p>
+                </div>
+
+                <form id="veteran-login-form" class="auth-form" onsubmit="handleVeteranLogin(event)">
+                    <div id="veteran-login-error" class="error-message" style="display: none;"></div>
+                    
+                    <div class="form-group">
+                        <label for="veteran-login-email">Email Address</label>
+                        <input
+                            type="email"
+                            id="veteran-login-email"
+                            name="email"
+                            placeholder="Enter your email (optional)"
+                        />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="veteran-login-password">Password</label>
+                        <input
+                            type="password"
+                            id="veteran-login-password"
+                            name="password"
+                            placeholder="Enter your password (optional)"
+                        />
+                    </div>
+
+                    <div class="form-options">
+                        <label class="remember-me">
+                            <input type="checkbox" />
+                            <span>Remember me</span>
+                        </label>
+                        <a href="#" class="link-primary">Forgot password?</a>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-full">Sign In as Veteran</button>
+                </form>
+
+                <div class="auth-footer">
+                    <p>
+                        Don't have an account?{' '}
+                        <a onclick="showPage('signup-veteran')" class="link-primary">Sign up as Veteran</a>
+                    </p>
+                    <p style="margin-top: 0.5rem; font-size: 0.9rem;">
+                        Are you an organization?{' '}
+                        <a onclick="showPage('login-organization')" class="link-primary">Login as Organization</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Organization Login Page -->
+    <div id="login-organization-page" class="page">
+        <div class="auth-container">
+            <button onclick="showPage('home')" class="back-button">← Back to Home</button>
+            <div class="auth-card">
+                <div class="auth-header">
+                    <h1>Veteran Meet</h1>
+                    <h2>Welcome Back, Organization</h2>
+                    <p>Sign in to your organization account</p>
+                </div>
+
+                <form id="organization-login-form" class="auth-form" onsubmit="handleOrganizationLogin(event)">
+                    <div id="organization-login-error" class="error-message" style="display: none;"></div>
+                    
+                    <div class="form-group">
+                        <label for="organization-login-email">Email Address</label>
+                        <input
+                            type="email"
+                            id="organization-login-email"
+                            name="email"
+                            placeholder="Enter your organization email (optional)"
+                        />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="organization-login-password">Password</label>
+                        <input
+                            type="password"
+                            id="organization-login-password"
+                            name="password"
+                            placeholder="Enter your password (optional)"
+                        />
+                    </div>
+
+                    <div class="form-options">
+                        <label class="remember-me">
+                            <input type="checkbox" />
+                            <span>Remember me</span>
+                        </label>
+                        <a href="#" class="link-primary">Forgot password?</a>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-full">Sign In as Organization</button>
+                </form>
+
+                <div class="auth-footer">
+                    <p>
+                        Don't have an account?{' '}
+                        <a onclick="showPage('signup-organization')" class="link-primary">Sign up as Organization</a>
+                    </p>
+                    <p style="margin-top: 0.5rem; font-size: 0.9rem;">
+                        Are you a veteran?{' '}
+                        <a onclick="showPage('login-veteran')" class="link-primary">Login as Veteran</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Veteran Signup Page -->
+    <div id="signup-veteran-page" class="page">
+        <div class="auth-container">
+            <button onclick="showPage('home')" class="back-button">← Back to Home</button>
+            <div class="auth-card">
+                <div class="auth-header">
+                    <h1>Veteran Meet</h1>
+                    <h2>Create Your Veteran Account</h2>
+                    <p>Join our community of veterans</p>
+                </div>
+
+                <form id="veteran-signup-form" class="auth-form" onsubmit="handleVeteranSignup(event)">
+                    <div id="veteran-signup-error" class="error-message" style="display: none;"></div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="veteran-signup-firstname">First Name</label>
+                            <input
+                                type="text"
+                                id="veteran-signup-firstname"
+                                name="firstName"
+                                placeholder="First name"
+                                required
+                            />
+                        </div>
+
+                        <div class="form-group">
+                            <label for="veteran-signup-lastname">Last Name</label>
+                            <input
+                                type="text"
+                                id="veteran-signup-lastname"
+                                name="lastName"
+                                placeholder="Last name"
+                                required
+                            />
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="veteran-signup-email">Email Address</label>
+                        <input
+                            type="email"
+                            id="veteran-signup-email"
+                            name="email"
+                            placeholder="Enter your email"
+                            required
+                        />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="veteran-signup-password">Password</label>
+                        <input
+                            type="password"
+                            id="veteran-signup-password"
+                            name="password"
+                            placeholder="Create a password (min. 6 characters)"
+                            required
+                        />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="veteran-signup-confirm">Confirm Password</label>
+                        <input
+                            type="password"
+                            id="veteran-signup-confirm"
+                            name="confirmPassword"
+                            placeholder="Confirm your password"
+                            required
+                        />
+                    </div>
+
+                    <div class="form-checkbox">
+                        <label>
+                            <input type="checkbox" required />
+                            <span>I agree to the <a href="#" class="link-primary">Terms of Service</a> and <a href="#" class="link-primary">Privacy Policy</a></span>
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-full">Create Veteran Account</button>
+                </form>
+
+                <div class="auth-footer">
+                    <p>
+                        Already have an account?{' '}
+                        <a onclick="showPage('login-veteran')" class="link-primary">Sign in as Veteran</a>
+                    </p>
+                    <p style="margin-top: 0.5rem; font-size: 0.9rem;">
+                        Are you an organization?{' '}
+                        <a onclick="showPage('signup-organization')" class="link-primary">Sign up as Organization</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Organization Signup Page -->
+    <div id="signup-organization-page" class="page">
+        <div class="auth-container">
+            <button onclick="showPage('home')" class="back-button">← Back to Home</button>
+            <div class="auth-card">
+                <div class="auth-header">
+                    <h1>Veteran Meet</h1>
+                    <h2>Create Your Organization Account</h2>
+                    <p>Join our platform to connect with veterans</p>
+                </div>
+
+                <form id="organization-signup-form" class="auth-form" onsubmit="handleOrganizationSignup(event)">
+                    <div id="organization-signup-error" class="error-message" style="display: none;"></div>
+                    
+                    <div class="form-group">
+                        <label for="organization-signup-name">Organization Name</label>
+                        <input
+                            type="text"
+                            id="organization-signup-name"
+                            name="organizationName"
+                            placeholder="Enter your organization name"
+                            required
+                        />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="organization-signup-email">Email Address</label>
+                        <input
+                            type="email"
+                            id="organization-signup-email"
+                            name="email"
+                            placeholder="Enter your organization email"
+                            required
+                        />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="organization-signup-password">Password</label>
+                        <input
+                            type="password"
+                            id="organization-signup-password"
+                            name="password"
+                            placeholder="Create a password (min. 6 characters)"
+                            required
+                        />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="organization-signup-confirm">Confirm Password</label>
+                        <input
+                            type="password"
+                            id="organization-signup-confirm"
+                            name="confirmPassword"
+                            placeholder="Confirm your password"
+                            required
+                        />
+                    </div>
+
+                    <div class="form-checkbox">
+                        <label>
+                            <input type="checkbox" required />
+                            <span>I agree to the <a href="#" class="link-primary">Terms of Service</a> and <a href="#" class="link-primary">Privacy Policy</a></span>
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-full">Create Organization Account</button>
+                </form>
+
+                <div class="auth-footer">
+                    <p>
+                        Already have an account?{' '}
+                        <a onclick="showPage('login-organization')" class="link-primary">Sign in as Organization</a>
+                    </p>
+                    <p style="margin-top: 0.5rem; font-size: 0.9rem;">
+                        Are you a veteran?{' '}
+                        <a onclick="showPage('signup-veteran')" class="link-primary">Sign up as Veteran</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Veteran Dashboard Page -->
+    <div id="dashboard-page" class="page">
+        <div class="dashboard-container">
+            <header class="dashboard-header">
+                <div class="header-content">
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <button onclick="showPage('home')" class="back-button" style="background: transparent; border: none; font-size: 1.2rem; cursor: pointer; color: #1a73e8; padding: 0.5rem;">← Back</button>
+                        <h1>Veteran Meet</h1>
+                    </div>
+                    <nav class="dashboard-nav">
+                        <button onclick="showPage('events')" class="nav-btn">📅 Events</button>
+                        <button onclick="showPage('explore')" class="nav-btn">👥 Explore</button>
+                        <button onclick="showPage('profile')" class="nav-btn">👤 Profile</button>
+                        <button onclick="showPage('home')" class="nav-btn">Logout</button>
+                    </nav>
+                </div>
+            </header>
+
+            <div class="dashboard-content">
+                <aside class="dashboard-sidebar">
+                    <div class="user-card">
+                        <div class="user-avatar">VU</div>
+                        <h3>Veteran User</h3>
+                        <p class="user-category">New Veteran</p>
+                        <div class="user-stats">
+                            <div class="stat">
+                                <span class="stat-number">0</span>
+                                <span class="stat-label">⭐ Stars</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-number">0</span>
+                                <span class="stat-label">👥 Following</span>
+                            </div>
+                        </div>
+                        <button onclick="showPage('profile')" class="btn btn-primary btn-full" style="margin-top: 1rem;">
+                            Complete Profile
+                        </button>
+                    </div>
+                    
+                    <div class="quick-actions">
+                        <h3>Quick Actions</h3>
+                        <button onclick="showPage('events')" class="quick-action-btn">
+                            📅 Browse Events
+                        </button>
+                        <button onclick="showPage('explore')" class="quick-action-btn">
+                            👥 Find Veterans
+                        </button>
+                        <button onclick="showPage('profile')" class="quick-action-btn">
+                            ✏️ Edit Profile
+                        </button>
+                    </div>
+                </aside>
+
+                <main class="dashboard-main">
+                    <div class="create-post-section">
+                        <button onclick="toggleCreatePost()" class="btn btn-primary btn-full">
+                            Create Post
+                        </button>
+
+                        <div id="create-post-form" style="display: none;" class="create-post-form">
+                            <textarea id="post-content" placeholder="What's on your mind?" rows="4" class="post-textarea"></textarea>
+                            <div class="post-actions">
+                                <label class="file-upload-btn">
+                                    <input type="file" accept="image/*" id="post-image-input" style="display: none;" onchange="handleImagePreview(event)">
+                                    📷 Add Image
+                                </label>
+                                <div id="post-image-preview" style="display: none;">
+                                    <img id="preview-img" src="" alt="Preview" style="max-width: 200px; max-height: 200px;">
+                                    <button type="button" onclick="removeImage()" class="remove-image">×</button>
+                                </div>
+                                <button onclick="handleCreatePost()" class="btn btn-primary">Post</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="posts-feed">
+                        <div class="empty-feed">
+                            <p>No posts yet. Follow some veterans or organizations to see their posts!</p>
+                            <button onclick="showPage('explore')" class="btn btn-primary">Explore Users</button>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </div>
+    </div>
+
+    <!-- Organization Dashboard Page -->
+    <div id="organization-dashboard-page" class="page">
+        <div class="org-dashboard-container">
+            <header class="org-dashboard-header">
+                <div class="header-content">
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <button onclick="showPage('home')" class="back-button" style="background: transparent; border: none; font-size: 1.2rem; cursor: pointer; color: #1a73e8; padding: 0.5rem;">← Back</button>
+                        <h1>Organization Dashboard</h1>
+                    </div>
+                    <nav class="org-dashboard-nav">
+                        <button onclick="showPage('events')" class="nav-btn">View All Events</button>
+                        <button onclick="showPage('organization-profile')" class="nav-btn">Profile</button>
+                        <button onclick="showPage('home')" class="nav-btn">Logout</button>
+                    </nav>
+                </div>
+            </header>
+
+            <div class="org-dashboard-content">
+                <aside class="org-dashboard-sidebar">
+                    <div class="org-card">
+                        <h3>Organization</h3>
+                        <p class="org-type">Organization</p>
+                        <div class="org-stats">
+                            <div class="stat">
+                                <span class="stat-number">0</span>
+                                <span class="stat-label">Events Created</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-number">0</span>
+                                <span class="stat-label">Total Interested</span>
+                            </div>
+                        </div>
+                        <button onclick="showPage('organization-profile')" class="btn btn-primary btn-full" style="margin-top: 1rem;">
+                            Complete Profile
+                        </button>
+                    </div>
+                </aside>
+
+                <main class="org-dashboard-main">
+                    <div class="create-event-section">
+                        <button onclick="toggleCreateEvent()" class="btn btn-primary btn-large">
+                            <span id="create-event-btn-text">+ Create New Community Service Event</span>
+                        </button>
+
+                        <div id="create-event-form" style="display: none;" class="create-event-card">
+                            <h2>Create Community Service Event</h2>
+                            <form onsubmit="handleCreateEvent(event)" class="event-form">
+                                <div class="form-group">
+                                    <label>Event Title *</label>
+                                    <input type="text" id="event-title" placeholder="e.g., Book Club Meet, Plantation Drive" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Description *</label>
+                                    <textarea id="event-description" rows="4" placeholder="Describe your community service event..." required></textarea>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Date *</label>
+                                        <input type="date" id="event-date" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Time *</label>
+                                        <input type="time" id="event-time" required>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Location *</label>
+                                    <input type="text" id="event-location" placeholder="City, Address" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Hobby Category *</label>
+                                    <select id="event-hobby" required>
+                                        <option value="">Select Hobby</option>
+                                        <option value="Sports">Sports</option>
+                                        <option value="Music">Music</option>
+                                        <option value="Reading">Reading</option>
+                                        <option value="Cooking">Cooking</option>
+                                        <option value="Traveling">Traveling</option>
+                                        <option value="Photography">Photography</option>
+                                        <option value="Gardening">Gardening</option>
+                                        <option value="Fishing">Fishing</option>
+                                        <option value="Hiking">Hiking</option>
+                                        <option value="Volunteering">Volunteering</option>
+                                        <option value="Art">Art</option>
+                                        <option value="Writing">Writing</option>
+                                    </select>
+                                    <small>Only veterans with this hobby will be invited</small>
+                                </div>
+                                <div class="form-group">
+                                    <label>Star Points (Max 5000) *</label>
+                                    <input type="number" id="event-stars" min="0" max="5000" required>
+                                    <small>Note: Star count cannot be edited after creation</small>
+                                </div>
+                                <button type="submit" class="btn btn-primary btn-full">Create Event</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="my-events-section">
+                        <h2>My Community Service Events</h2>
+                        <div class="no-events">
+                            <p>You haven't created any events yet. Create your first community service event!</p>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </div>
+    </div>
+
+    <!-- Events Page -->
+    <div id="events-page" class="page">
+        <div class="events-container">
+            <header class="events-header">
+                <div class="header-content">
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <button onclick="showPage('dashboard')" class="back-button" style="background: transparent; border: none; font-size: 1.2rem; cursor: pointer; color: #1a73e8; padding: 0.5rem;">← Back</button>
+                        <h1>Community Service Events</h1>
+                    </div>
+                    <div class="header-actions">
+                        <button onclick="showPage('dashboard')" class="btn btn-secondary">Dashboard</button>
+                    </div>
+                </div>
+            </header>
+
+            <div class="events-content">
+                <aside class="events-filters">
+                    <h3>Filters</h3>
+                    <div class="filter-group">
+                        <label>Filter by Hobby</label>
+                        <select id="filter-hobby">
+                            <option value="">All Hobbies</option>
+                            <option value="Sports">Sports</option>
+                            <option value="Music">Music</option>
+                            <option value="Reading">Reading</option>
+                            <option value="Cooking">Cooking</option>
+                            <option value="Traveling">Traveling</option>
+                            <option value="Photography">Photography</option>
+                            <option value="Gardening">Gardening</option>
+                            <option value="Fishing">Fishing</option>
+                            <option value="Hiking">Hiking</option>
+                            <option value="Volunteering">Volunteering</option>
+                            <option value="Art">Art</option>
+                            <option value="Writing">Writing</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Filter by Location</label>
+                        <input type="text" id="filter-location" placeholder="Enter city">
+                    </div>
+                </aside>
+
+                <main class="events-main">
+                    <div class="events-list">
+                        <h2>Upcoming Events</h2>
+                        <div id="events-list-container" class="no-events">
+                            <p>No events found. Create one or adjust your filters!</p>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </div>
+    </div>
+
+    <!-- Explore Page -->
+    <div id="explore-page" class="page">
+        <div class="explore-container">
+            <header class="explore-header">
+                <div class="header-content">
+                    <h1>Explore Veterans & Organizations</h1>
+                    <button onclick="showPage('dashboard')" class="btn btn-secondary">Back to Dashboard</button>
+                </div>
+            </header>
+
+            <div class="explore-content">
+                <div class="search-section">
+                    <input type="text" id="explore-search" placeholder="Search by name or profession..." class="search-input">
+                </div>
+
+                <div class="users-grid" id="users-grid-container">
+                    <div class="no-users">
+                        <p>No users found. Try a different search term.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Page -->
+    <div id="profile-page" class="page">
+        <div class="profile-container">
+            <div class="profile-card">
+                <button onclick="showPage('dashboard')" class="back-button" style="background: transparent; border: none; font-size: 1rem; cursor: pointer; color: #1a73e8; padding: 0.5rem 0; margin-bottom: 1rem; text-align: left;">← Back to Dashboard</button>
+                <h2>Create Your Profile</h2>
+                
+                <form id="profile-form" class="profile-form" onsubmit="handleProfileSubmit(event)">
+                    <div class="form-group">
+                        <label>First Name</label>
+                        <input type="text" id="profile-firstname" name="firstName" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Last Name</label>
+                        <input type="text" id="profile-lastname" name="lastName" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Profession</label>
+                        <select id="profile-profession" name="profession" required>
+                            <option value="">Select Profession</option>
+                            <option value="Engineer">Engineer</option>
+                            <option value="Doctor">Doctor</option>
+                            <option value="Teacher">Teacher</option>
+                            <option value="Lawyer">Lawyer</option>
+                            <option value="Business Owner">Business Owner</option>
+                            <option value="Consultant">Consultant</option>
+                            <option value="IT Professional">IT Professional</option>
+                            <option value="Nurse">Nurse</option>
+                            <option value="Police Officer">Police Officer</option>
+                            <option value="Firefighter">Firefighter</option>
+                            <option value="Military Officer">Military Officer</option>
+                            <option value="Social Worker">Social Worker</option>
+                            <option value="Artist">Artist</option>
+                            <option value="Writer">Writer</option>
+                            <option value="Chef">Chef</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Location</label>
+                        <input type="text" id="profile-location" name="location" placeholder="City, State" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Bio</label>
+                        <textarea id="profile-bio" name="bio" rows="4" placeholder="Tell us about yourself..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Hobbies</label>
+                        <div class="hobbies-section">
+                            <div class="hobbies-list" id="profile-hobbies-list"></div>
+                            
+                            <div class="hobbies-options">
+                                <p>Add from list:</p>
+                                <div class="hobby-buttons" id="profile-hobby-buttons">
+                                    <button type="button" class="hobby-btn" onclick="addHobby('Sports')">Sports</button>
+                                    <button type="button" class="hobby-btn" onclick="addHobby('Music')">Music</button>
+                                    <button type="button" class="hobby-btn" onclick="addHobby('Reading')">Reading</button>
+                                    <button type="button" class="hobby-btn" onclick="addHobby('Cooking')">Cooking</button>
+                                    <button type="button" class="hobby-btn" onclick="addHobby('Traveling')">Traveling</button>
+                                    <button type="button" class="hobby-btn" onclick="addHobby('Photography')">Photography</button>
+                                    <button type="button" class="hobby-btn" onclick="addHobby('Gardening')">Gardening</button>
+                                    <button type="button" class="hobby-btn" onclick="addHobby('Fishing')">Fishing</button>
+                                    <button type="button" class="hobby-btn" onclick="addHobby('Hiking')">Hiking</button>
+                                    <button type="button" class="hobby-btn" onclick="addHobby('Volunteering')">Volunteering</button>
+                                    <button type="button" class="hobby-btn" onclick="addHobby('Art')">Art</button>
+                                    <button type="button" class="hobby-btn" onclick="addHobby('Writing')">Writing</button>
+                                </div>
+                                
+                                <div class="custom-hobby">
+                                    <p>Or add custom hobby:</p>
+                                    <div class="custom-hobby-input">
+                                        <input type="text" id="custom-hobby-input" placeholder="Enter hobby name">
+                                        <button type="button" onclick="addCustomHobby()" class="btn btn-secondary">Add</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-full">Save Profile</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Organization Profile Page -->
+    <div id="organization-profile-page" class="page">
+        <div class="org-profile-container">
+            <div class="org-profile-card">
+                <button onclick="showPage('organization-dashboard')" class="back-button" style="background: transparent; border: none; font-size: 1rem; cursor: pointer; color: #1a73e8; padding: 0.5rem 0; margin-bottom: 1rem; text-align: left;">← Back to Dashboard</button>
+                <h2>Create Organization Profile</h2>
+                <p class="subtitle">Set up your organization profile to start creating community service events</p>
+
+                <form id="org-profile-form" class="org-profile-form" onsubmit="handleOrgProfileSubmit(event)">
+                    <div class="form-group">
+                        <label>Organization Name *</label>
+                        <input type="text" id="org-profile-name" name="organizationName" placeholder="Enter organization name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Organization Type *</label>
+                        <select id="org-profile-type" name="organizationType" required>
+                            <option value="">Select Type</option>
+                            <option value="NGO">NGO</option>
+                            <option value="Educational Institution">Educational Institution</option>
+                            <option value="Community Organization">Community Organization</option>
+                            <option value="Non-Profit">Non-Profit</option>
+                            <option value="Government Agency">Government Agency</option>
+                            <option value="Corporate Social Responsibility">Corporate Social Responsibility</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="org-profile-description" name="description" rows="4" placeholder="Tell us about your organization and its mission..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Location *</label>
+                        <input type="text" id="org-profile-location" name="location" placeholder="City, State" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Contact Email *</label>
+                        <input type="email" id="org-profile-email" name="contactEmail" placeholder="contact@organization.com" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Website</label>
+                        <input type="url" id="org-profile-website" name="website" placeholder="https://www.organization.com">
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-full">Save Profile</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedUserType = 'veteran';
+        let currentUser = null;
+        let users = [];
+        let events = [];
+        let posts = [];
+        let profileHobbies = [];
+
+        function updateUserType(type) {
+            selectedUserType = type;
+            console.log('User type selected:', type);
+        }
+
+        function showPage(page) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            
+            // Show selected page
+            const pageElement = document.getElementById(page + '-page');
+            if (pageElement) {
+                pageElement.classList.add('active');
+            } else {
+                // If page doesn't exist, show home page
+                console.warn(`Page "${page}" not found, showing home page`);
+                document.getElementById('home-page').classList.add('active');
+            }
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        async function handleVeteranLogin(event) {
+            event.preventDefault();
+            const errorDiv = document.getElementById('veteran-login-error');
+            const email = document.getElementById('veteran-login-email').value;
+            const password = document.getElementById('veteran-login-password').value;
+
+            errorDiv.style.display = 'none';
+            errorDiv.textContent = '';
+
+            try {
+                // Call API for login
+                const response = await fetch('http://localhost:5000/api/auth/veteran/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ email, password }),
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Store token and user
+                    localStorage.setItem('authToken', data.token);
+                    localStorage.setItem('currentUser', JSON.stringify(data.user));
+                    currentUser = data.user;
+                    showPage('dashboard');
+                } else {
+                    errorDiv.textContent = data.error || 'Login failed';
+                    errorDiv.style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                // Fallback to local login if API fails
+                if (!currentUser) {
+                    currentUser = {
+                        id: Date.now().toString(),
+                        email: email || `veteran${Date.now()}@example.com`,
+                        firstName: '',
+                        lastName: '',
+                        userType: 'veteran',
+                        starCount: 0,
+                        following: [],
+                        followers: [],
+                        hobbies: [],
+                        profileComplete: false
+                    };
+                    users.push(currentUser);
+                }
+                showPage('dashboard');
+            }
+        }
+
+        async function handleOrganizationLogin(event) {
+            event.preventDefault();
+            const errorDiv = document.getElementById('organization-login-error');
+            const email = document.getElementById('organization-login-email').value;
+            const password = document.getElementById('organization-login-password').value;
+
+            errorDiv.style.display = 'none';
+            errorDiv.textContent = '';
+
+            try {
+                // Call API for login
+                const response = await fetch('http://localhost:5000/api/auth/organization/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ email, password }),
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Store token and user
+                    localStorage.setItem('authToken', data.token);
+                    localStorage.setItem('currentUser', JSON.stringify(data.user));
+                    currentUser = data.user;
+                    showPage('organization-dashboard');
+                } else {
+                    errorDiv.textContent = data.error || 'Login failed';
+                    errorDiv.style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                // Fallback to local login if API fails
+                if (!currentUser) {
+                    currentUser = {
+                        id: Date.now().toString(),
+                        email: email || `org${Date.now()}@example.com`,
+                        organizationName: '',
+                        userType: 'organization',
+                        profileComplete: false
+                    };
+                    users.push(currentUser);
+                }
+                showPage('organization-dashboard');
+            }
+        }
+
+        async function handleVeteranSignup(event) {
+            event.preventDefault();
+            const errorDiv = document.getElementById('veteran-signup-error');
+            const firstName = document.getElementById('veteran-signup-firstname').value.trim();
+            const lastName = document.getElementById('veteran-signup-lastname').value.trim();
+            const email = document.getElementById('veteran-signup-email').value.trim();
+            const password = document.getElementById('veteran-signup-password').value;
+            const confirmPassword = document.getElementById('veteran-signup-confirm').value;
+
+            // Clear previous errors
+            errorDiv.style.display = 'none';
+            errorDiv.textContent = '';
+
+            // Validation
+            if (!firstName || !lastName || !email || !password) {
+                errorDiv.textContent = 'Please fill in all required fields';
+                errorDiv.style.display = 'block';
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                errorDiv.textContent = 'Passwords do not match';
+                errorDiv.style.display = 'block';
+                return;
+            }
+
+            if (password.length < 6) {
+                errorDiv.textContent = 'Password must be at least 6 characters long';
+                errorDiv.style.display = 'block';
+                return;
+            }
+
+            try {
+                // Call API for signup
+                const response = await fetch('http://localhost:5000/api/auth/veteran/signup', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ firstName, lastName, email, password }),
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Store token and user
+                    localStorage.setItem('authToken', data.token);
+                    localStorage.setItem('currentUser', JSON.stringify(data.user));
+                    currentUser = data.user;
+                    showPage('dashboard');
+                } else {
+                    errorDiv.textContent = data.error || 'Signup failed';
+                    errorDiv.style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Signup error:', error);
+                errorDiv.textContent = 'Signup failed. Please try again.';
+                errorDiv.style.display = 'block';
+            }
+        }
+
+        async function handleOrganizationSignup(event) {
+            event.preventDefault();
+            const errorDiv = document.getElementById('organization-signup-error');
+            const organizationName = document.getElementById('organization-signup-name').value.trim();
+            const email = document.getElementById('organization-signup-email').value.trim();
+            const password = document.getElementById('organization-signup-password').value;
+            const confirmPassword = document.getElementById('organization-signup-confirm').value;
+
+            // Clear previous errors
+            errorDiv.style.display = 'none';
+            errorDiv.textContent = '';
+
+            // Validation
+            if (!organizationName || !email || !password) {
+                errorDiv.textContent = 'Please fill in all required fields';
+                errorDiv.style.display = 'block';
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                errorDiv.textContent = 'Passwords do not match';
+                errorDiv.style.display = 'block';
+                return;
+            }
+
+            if (password.length < 6) {
+                errorDiv.textContent = 'Password must be at least 6 characters long';
+                errorDiv.style.display = 'block';
+                return;
+            }
+
+            try {
+                // Call API for signup
+                const response = await fetch('http://localhost:5000/api/auth/organization/signup', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ organizationName, email, password }),
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Store token and user
+                    localStorage.setItem('authToken', data.token);
+                    localStorage.setItem('currentUser', JSON.stringify(data.user));
+                    currentUser = data.user;
+                    showPage('organization-dashboard');
+                } else {
+                    errorDiv.textContent = data.error || 'Signup failed';
+                    errorDiv.style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Signup error:', error);
+                errorDiv.textContent = 'Signup failed. Please try again.';
+                errorDiv.style.display = 'block';
+            }
+        }
+
+        // Validation helper functions
+        function isValidEmail(email) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailRegex.test(email);
+        }
+
+        function getFirebaseErrorMessage(errorCode) {
+            const errorMessages = {
+                'auth/email-already-in-use': 'This email is already registered. Please use a different email or try logging in.',
+                'auth/invalid-email': 'Invalid email address. Please check and try again.',
+                'auth/operation-not-allowed': 'Email/password accounts are not enabled. Please contact support.',
+                'auth/weak-password': 'Password is too weak. Please use a stronger password.',
+                'auth/user-disabled': 'This account has been disabled. Please contact support.',
+                'auth/user-not-found': 'No account found with this email. Please sign up first.',
+                'auth/wrong-password': 'Incorrect password. Please try again.',
+                'auth/too-many-requests': 'Too many failed attempts. Please try again later.',
+                'auth/network-request-failed': 'Network error. Please check your internet connection.',
+                'auth/invalid-api-key': 'Firebase configuration error. Please check your setup.',
+                'auth/app-not-authorized': 'Firebase app not authorized. Please check your configuration.'
+            };
+            return errorMessages[errorCode] || 'An error occurred. Please try again.';
+        }
+
+        function toggleCreatePost() {
+            const form = document.getElementById('create-post-form');
+            form.style.display = form.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function handleImagePreview(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onloadend = function() {
+                    document.getElementById('preview-img').src = reader.result;
+                    document.getElementById('post-image-preview').style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function removeImage() {
+            document.getElementById('post-image-input').value = '';
+            document.getElementById('post-image-preview').style.display = 'none';
+        }
+
+        function handleCreatePost() {
+            const content = document.getElementById('post-content').value;
+            const imageInput = document.getElementById('post-image-input');
+            
+            if (!content.trim() && !imageInput.files[0]) {
+                alert('Please add some content or an image');
+                return;
+            }
+
+            console.log('Post created:', { content, hasImage: !!imageInput.files[0] });
+            document.getElementById('post-content').value = '';
+            document.getElementById('post-image-input').value = '';
+            document.getElementById('post-image-preview').style.display = 'none';
+            document.getElementById('create-post-form').style.display = 'none';
+            alert('Post created successfully!');
+        }
+
+        function toggleCreateEvent() {
+            const form = document.getElementById('create-event-form');
+            const btnText = document.getElementById('create-event-btn-text');
+            if (form.style.display === 'none') {
+                form.style.display = 'block';
+                btnText.textContent = 'Cancel';
+            } else {
+                form.style.display = 'none';
+                btnText.textContent = '+ Create New Community Service Event';
+            }
+        }
+
+        function handleCreateEvent(event) {
+            event.preventDefault();
+            const title = document.getElementById('event-title').value;
+            const description = document.getElementById('event-description').value;
+            const date = document.getElementById('event-date').value;
+            const time = document.getElementById('event-time').value;
+            const location = document.getElementById('event-location').value;
+            const hobby = document.getElementById('event-hobby').value;
+            const stars = parseInt(document.getElementById('event-stars').value);
+
+            if (stars > 5000) {
+                alert('Event cannot have more than 5000 stars');
+                return;
+            }
+
+            console.log('Event created:', { title, description, date, time, location, hobby, stars });
+            
+            // Add event to events array
+            const newEvent = {
+                id: Date.now().toString(),
+                title: title,
+                description: description,
+                date: date,
+                time: time,
+                location: location,
+                hobby: hobby,
+                starPoints: stars,
+                creatorId: currentUser ? currentUser.id : 'user1',
+                creatorName: currentUser ? (currentUser.userType === 'organization' ? currentUser.organizationName : (currentUser.firstName + ' ' + currentUser.lastName)) : 'User',
+                creatorType: currentUser ? currentUser.userType : 'veteran',
+                interested: [],
+                attendees: [],
+                invitations: [],
+                createdAt: new Date().toISOString()
+            };
+            events.push(newEvent);
+            
+            // Reset form
+            event.target.reset();
+            const form = document.getElementById('create-event-form');
+            const btnText = document.getElementById('create-event-btn-text');
+            if (form) form.style.display = 'none';
+            if (btnText) btnText.textContent = '+ Create New Community Service Event';
+            alert('Event created successfully!');
+            
+            // Refresh events display if on events page
+            setTimeout(() => {
+                if (document.getElementById('events-page') && document.getElementById('events-page').classList.contains('active')) {
+                    displayEvents();
+                }
+            }, 100);
+        }
+
+        // Profile functions
+        function addHobby(hobby) {
+            if (!profileHobbies.includes(hobby)) {
+                profileHobbies.push(hobby);
+                updateHobbiesDisplay();
+            }
+        }
+
+        function removeHobby(hobby) {
+            profileHobbies = profileHobbies.filter(h => h !== hobby);
+            updateHobbiesDisplay();
+        }
+
+        function addCustomHobby() {
+            const input = document.getElementById('custom-hobby-input');
+            const hobby = input.value.trim();
+            if (hobby && !profileHobbies.includes(hobby)) {
+                profileHobbies.push(hobby);
+                updateHobbiesDisplay();
+                input.value = '';
+            }
+        }
+
+        function updateHobbiesDisplay() {
+            const list = document.getElementById('profile-hobbies-list');
+            list.innerHTML = '';
+            profileHobbies.forEach(hobby => {
+                const tag = document.createElement('span');
+                tag.className = 'hobby-tag';
+                tag.innerHTML = hobby + '<button type="button" onclick="removeHobby(\'' + hobby + '\')" class="hobby-remove">×</button>';
+                list.appendChild(tag);
+            });
+        }
+
+        function handleProfileSubmit(event) {
+            event.preventDefault();
+            const firstName = document.getElementById('profile-firstname').value;
+            const lastName = document.getElementById('profile-lastname').value;
+            const profession = document.getElementById('profile-profession').value;
+            const location = document.getElementById('profile-location').value;
+            const bio = document.getElementById('profile-bio').value;
+
+            // Update current user
+            if (!currentUser) {
+                currentUser = {
+                    id: Date.now().toString(),
+                    firstName: firstName,
+                    lastName: lastName,
+                    profession: profession,
+                    location: location,
+                    bio: bio,
+                    hobbies: profileHobbies,
+                    starCount: 0,
+                    following: [],
+                    followers: [],
+                    profileComplete: true,
+                    userType: 'veteran'
+                };
+                users.push(currentUser);
+            } else {
+                currentUser.firstName = firstName;
+                currentUser.lastName = lastName;
+                currentUser.profession = profession;
+                currentUser.location = location;
+                currentUser.bio = bio;
+                currentUser.hobbies = profileHobbies;
+                currentUser.profileComplete = true;
+            }
+
+            alert('Profile saved successfully!');
+            showPage('dashboard');
+        }
+
+        function handleOrgProfileSubmit(event) {
+            event.preventDefault();
+            const orgName = document.getElementById('org-profile-name').value;
+            const orgType = document.getElementById('org-profile-type').value;
+            const description = document.getElementById('org-profile-description').value;
+            const location = document.getElementById('org-profile-location').value;
+            const email = document.getElementById('org-profile-email').value;
+            const website = document.getElementById('org-profile-website').value;
+
+            // Update current user
+            if (!currentUser) {
+                currentUser = {
+                    id: Date.now().toString(),
+                    organizationName: orgName,
+                    organizationType: orgType,
+                    description: description,
+                    location: location,
+                    contactEmail: email,
+                    website: website,
+                    profileComplete: true,
+                    userType: 'organization'
+                };
+                users.push(currentUser);
+            } else {
+                currentUser.organizationName = orgName;
+                currentUser.organizationType = orgType;
+                currentUser.description = description;
+                currentUser.location = location;
+                currentUser.contactEmail = email;
+                currentUser.website = website;
+                currentUser.profileComplete = true;
+            }
+
+            alert('Organization profile saved successfully!');
+            showPage('organization-dashboard');
+        }
+
+        // Events page functions
+        function displayEvents() {
+            const container = document.getElementById('events-list-container');
+            const filterHobby = document.getElementById('filter-hobby').value;
+            const filterLocation = document.getElementById('filter-location').value.toLowerCase();
+
+            let filteredEvents = events;
+            if (filterHobby) {
+                filteredEvents = filteredEvents.filter(e => e.hobby === filterHobby);
+            }
+            if (filterLocation) {
+                filteredEvents = filteredEvents.filter(e => e.location.toLowerCase().includes(filterLocation));
+            }
+
+            if (filteredEvents.length === 0) {
+                container.innerHTML = '<div class="no-events"><p>No events found. Create one or adjust your filters!</p></div>';
+                return;
+            }
+
+            container.innerHTML = '';
+            filteredEvents.forEach(event => {
+                const eventCard = document.createElement('div');
+                eventCard.className = 'event-card';
+                eventCard.innerHTML = `
+                    <div class="event-header">
+                        <h3>${event.title}</h3>
+                        <span class="event-hobby">${event.hobby}</span>
+                    </div>
+                    <p class="event-description">${event.description}</p>
+                    <div class="event-details">
+                        <div class="event-detail">
+                            <span class="detail-icon">📅</span>
+                            <span>${new Date(event.date).toLocaleDateString()} at ${event.time}</span>
+                        </div>
+                        <div class="event-detail">
+                            <span class="detail-icon">📍</span>
+                            <span>${event.location}</span>
+                        </div>
+                        <div class="event-detail">
+                            <span class="detail-icon">⭐</span>
+                            <span>${event.starPoints} Stars</span>
+                        </div>
+                        <div class="event-detail">
+                            <span class="detail-icon">👤</span>
+                            <span>Created by ${event.creatorName}</span>
+                        </div>
+                    </div>
+                    <div class="event-stats">
+                        <span>👥 ${event.interested?.length || 0} Interested</span>
+                        <span>✅ ${event.attendees?.length || 0} Attending</span>
+                    </div>
+                    <div class="event-actions">
+                        <button onclick="markEventInterested('${event.id}')" class="btn btn-secondary">Mark as Interested</button>
+                        <button onclick="attendEvent('${event.id}')" class="btn btn-primary">Attend Event</button>
+                    </div>
+                `;
+                container.appendChild(eventCard);
+            });
+        }
+
+        function markEventInterested(eventId) {
+            const event = events.find(e => e.id === eventId);
+            if (event) {
+                if (!event.interested) event.interested = [];
+                if (!event.interested.includes(currentUser?.id)) {
+                    event.interested.push(currentUser?.id);
+                    displayEvents();
+                    alert('Marked as interested!');
+                } else {
+                    alert('You are already interested in this event!');
+                }
+            }
+        }
+
+        function attendEvent(eventId) {
+            const event = events.find(e => e.id === eventId);
+            if (event) {
+                if (!event.attendees) event.attendees = [];
+                if (!event.attendees.includes(currentUser?.id)) {
+                    event.attendees.push(currentUser?.id);
+                    if (currentUser) {
+                        currentUser.starCount = (currentUser.starCount || 0) + event.starPoints;
+                    }
+                    displayEvents();
+                    alert(`You've earned ${event.starPoints} stars! Total: ${currentUser?.starCount || 0}`);
+                } else {
+                    alert('You are already attending this event!');
+                }
+            }
+        }
+
+        // Explore page functions
+        function displayUsers() {
+            const container = document.getElementById('users-grid-container');
+            const searchTerm = document.getElementById('explore-search').value.toLowerCase();
+            
+            let filteredUsers = users.filter(u => u.id !== currentUser?.id && u.userType === 'veteran');
+            
+            if (searchTerm) {
+                filteredUsers = filteredUsers.filter(user => {
+                    const name = ((user.firstName || '') + ' ' + (user.lastName || '')).toLowerCase();
+                    const profession = (user.profession || '').toLowerCase();
+                    return name.includes(searchTerm) || profession.includes(searchTerm);
+                });
+            }
+
+            if (filteredUsers.length === 0) {
+                container.innerHTML = '<div class="no-users"><p>No users found. Try a different search term.</p></div>';
+                return;
+            }
+
+            container.innerHTML = '';
+            filteredUsers.forEach(user => {
+                const userCard = document.createElement('div');
+                userCard.className = 'user-card';
+                const isFollowing = currentUser?.following?.includes(user.id) || false;
+                userCard.innerHTML = `
+                    <div class="user-avatar-large">${(user.firstName || '')[0]}${(user.lastName || '')[0]}</div>
+                    <h3>${user.firstName || ''} ${user.lastName || ''}</h3>
+                    <p class="user-profession">${user.profession || 'Veteran'}</p>
+                    <div class="user-stats">
+                        <div class="stat">
+                            <span class="stat-number">${user.starCount || 0}</span>
+                            <span class="stat-label">Stars</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-number">${user.followers?.length || 0}</span>
+                            <span class="stat-label">Followers</span>
+                        </div>
+                    </div>
+                    <button onclick="toggleFollow('${user.id}')" class="btn ${isFollowing ? 'btn-secondary' : 'btn-primary'} btn-full">
+                        ${isFollowing ? 'Unfollow' : 'Follow'}
+                    </button>
+                `;
+                container.appendChild(userCard);
+            });
+        }
+
+        function toggleFollow(userId) {
+            if (!currentUser) {
+                alert('Please log in first');
+                return;
+            }
+            if (!currentUser.following) currentUser.following = [];
+            
+            const isFollowing = currentUser.following.includes(userId);
+            if (isFollowing) {
+                currentUser.following = currentUser.following.filter(id => id !== userId);
+                const user = users.find(u => u.id === userId);
+                if (user && user.followers) {
+                    user.followers = user.followers.filter(id => id !== currentUser.id);
+                }
+            } else {
+                currentUser.following.push(userId);
+                const user = users.find(u => u.id === userId);
+                if (user) {
+                    if (!user.followers) user.followers = [];
+                    user.followers.push(currentUser.id);
+                }
+            }
+            displayUsers();
+        }
+
+        // Store original showPage function
+        const originalShowPageFunction = showPage;
+        
+        // Override showPage to load data when pages are shown
+        window.showPage = function(page) {
+            originalShowPageFunction(page);
+            
+            // Load data when specific pages are shown
+            setTimeout(() => {
+                if (page === 'events') {
+                    const hobbyFilter = document.getElementById('filter-hobby');
+                    const locationFilter = document.getElementById('filter-location');
+                    if (hobbyFilter && !hobbyFilter.hasAttribute('data-listener')) {
+                        hobbyFilter.addEventListener('change', displayEvents);
+                        hobbyFilter.setAttribute('data-listener', 'true');
+                    }
+                    if (locationFilter && !locationFilter.hasAttribute('data-listener')) {
+                        locationFilter.addEventListener('input', displayEvents);
+                        locationFilter.setAttribute('data-listener', 'true');
+                    }
+                    displayEvents();
+                } else if (page === 'explore') {
+                    const searchInput = document.getElementById('explore-search');
+                    if (searchInput && !searchInput.hasAttribute('data-listener')) {
+                        searchInput.addEventListener('input', displayUsers);
+                        searchInput.setAttribute('data-listener', 'true');
+                    }
+                    displayUsers();
+                } else if (page === 'profile') {
+                    profileHobbies = currentUser?.hobbies || [];
+                    updateHobbiesDisplay();
+                }
+            }, 100);
+        };
+    </script>
+</body>
+</html>
+
